@@ -390,7 +390,7 @@ export function CreativeLibrary() {
                     id="cr-subject"
                     value={form.subject_template}
                     onChange={(e) => setForm((f) => ({ ...f, subject_template: e.target.value }))}
-                    placeholder="Your Onam escape at {{tenant_name}}"
+                    placeholder="Your Onam escape at {tenant_name}"
                     className="mt-1 w-full rounded-control border border-line px-3 py-2 text-sm"
                   />
                 </div>
@@ -398,14 +398,14 @@ export function CreativeLibrary() {
 
               <div>
                 <label htmlFor="cr-body" className="block text-xs font-medium text-ink-2">
-                  Message body (placeholders: {'{{name}}'}, {'{{first_name}}'}, {'{{tenant_name}}'})
+                  Message body (placeholders: {'{name}'}, {'{first_name}'}, {'{tenant_name}'})
                 </label>
                 <textarea
                   id="cr-body"
                   value={form.body_template}
                   onChange={(e) => setForm((f) => ({ ...f, body_template: e.target.value }))}
                   rows={5}
-                  placeholder={`Hi {{first_name}}, celebrate Onam with us — a special long-weekend stay awaits at {{tenant_name}}.`}
+                  placeholder={`Hi {first_name}, celebrate Onam with us — a special long-weekend stay awaits at {tenant_name}.`}
                   className="mt-1 w-full rounded-control border border-line px-3 py-2 text-sm"
                 />
               </div>

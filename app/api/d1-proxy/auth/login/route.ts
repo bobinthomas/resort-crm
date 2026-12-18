@@ -91,10 +91,10 @@ export async function POST(req: NextRequest) {
       },
     })
 
-    // Set Session Cookie (Secure, HTTPOnly, SameSite lax, expires in 30 days)
+    // Set Session Cookie (HTTPOnly, SameSite lax, 30 days). Secure only in production so local HTTP dev works.
     response.cookies.set('rf_session', token, {
       httpOnly: true,
-      secure: true,
+      secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
       maxAge: 30 * 24 * 60 * 60, // 30 days

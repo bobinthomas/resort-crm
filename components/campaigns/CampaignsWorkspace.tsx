@@ -193,15 +193,20 @@ export function CampaignsWorkspace() {
     void load()
   }, [load])
 
-  // Deep link from Creative Library: /campaigns?creative=<id> opens the wizard at step 2.
+  // Deep link from Creative Library: /campaigns?creative=<id> opens the wizard on
+  // step 1 with that creative pre-selected, so the audience is chosen first.
   useEffect(() => {
     const creativeParam = searchParams.get('creative')
-    if (creativeParam && !loading) {
-      setCreativeId(creativeParam)
-      setCampaignName((n) => n || `Campaign ${new Date().toLocaleDateString('en-IN')}`)
-      setWizardOpen(true)
-      setStep(2)
+    if (!creativeParam || loading) return
+    const linked = creatives.find((c) => c.id === creativeParam)
+    if (!linked) return
+    openWizard()
+    if (linked.channel === 'email') {
+      setChannel('email')
+      setFilter((f) => ({ ...f, opt_in: 'email' }))
     }
+    setCreativeId(linked.id)
+    setCampaignName(`Campaign ${new Date().toLocaleDateString('en-IN')}`)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading])
 

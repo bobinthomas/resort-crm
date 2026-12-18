@@ -24,7 +24,9 @@ export function normalizeSegmentFilter(raw: unknown): SegmentFilter {
   }
   if (typeof obj.guest_type === 'string' && obj.guest_type.trim()) out.guest_type = obj.guest_type.trim() as SegmentFilter['guest_type']
   if (obj.opt_in === 'whatsapp' || obj.opt_in === 'email') out.opt_in = obj.opt_in
-  if (typeof obj.stayed_before === 'boolean') out.stayed_before = obj.stayed_before
+  // The UI checkbox only expresses "has stayed before"; an unchecked box sends false,
+  // which must mean "no filter" rather than "never stayed".
+  if (obj.stayed_before === true) out.stayed_before = true
   for (const key of ['last_stay_before', 'last_stay_after', 'created_after'] as const) {
     const v = obj[key]
     if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) out[key] = v
@@ -93,8 +95,7 @@ export function matchesSegment(guest: SegmentGuest, filter: SegmentFilter): bool
     return false
   }
 
-  if (filter.stayed_before === true && guest.stay_count <= 0) return false
-  if (filter.stayed_before === false && guest.stay_count > 0) return false
+  if (filter.stayed_before && guest.stay_count <= 0) return false
 
   if (filter.last_stay_before) {
     if (!guest.last_check_out || guest.last_check_out >= filter.last_stay_before) return false
@@ -131,8 +132,7 @@ export function describeSegment(filter: SegmentFilter): string {
   if (filter.tags?.length) parts.push(`Tags: ${filter.tags.join(', ')}`)
   if (filter.guest_type) parts.push(`Type: ${filter.guest_type}`)
   if (filter.opt_in) parts.push(`Opted in on ${filter.opt_in}`)
-  if (filter.stayed_before === true) parts.push('Stayed before')
-  if (filter.stayed_before === false) parts.push('Never stayed')
+  if (filter.stayed_before) parts.push('Stayed before')
   if (filter.last_stay_before) parts.push(`Last stay before ${filter.last_stay_before}`)
   if (filter.last_stay_after) parts.push(`Last stay after ${filter.last_stay_after}`)
   if (filter.created_after) parts.push(`Added after ${filter.created_after}`)
